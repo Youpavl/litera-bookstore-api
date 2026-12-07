@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 99032360-3f06-4d99-87c1-d3a918cb82b3
+
+localResources:
+  collections:
+    - ../Litera.postman_collection.json
