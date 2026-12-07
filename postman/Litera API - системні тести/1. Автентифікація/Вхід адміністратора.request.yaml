@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("runId", Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+
+      const body = pm.response.json();
+      pm.test("Отримано токен і роль ADMIN", () => {
+          pm.expect(body.token).to.be.a("string").and.not.empty;
+          pm.expect(body.user.role).to.eql("ADMIN");
+      });
+      pm.collectionVariables.set("adminToken", body.token);
+    language: text/javascript
+order: 1000

@@ -1,0 +1,27 @@
+$kind: http-request
+name: Замовити більше, ніж є на складі -> 409
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        {
+          "bookId": {{newBookId}},
+          "quantity": 2
+        }
+      ],
+      "shippingAddress": "м. Тернопіль, вул. Руська, 1",
+      "phone": "+380671234567"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 409", () => pm.response.to.have.status(409));
+      pm.test("Повідомлення про склад", () => pm.expect(pm.response.json().message).to.include("Недостатньо"));
+    language: text/javascript
+order: 6000

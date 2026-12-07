@@ -1,0 +1,30 @@
+$kind: http-request
+name: Додати книгу (ADMIN) -> 201
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Тестова книга {{runId}}",
+      "description": "Книга, створена автоматичним тестом Postman.",
+      "price": 400.0,
+      "discount": 10,
+      "stock": 10,
+      "imageUrl": "",
+      "categoryId": {{anyCategoryId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", () => pm.response.to.have.status(201));
+
+      const b = pm.response.json();
+      pm.test("Ціна зі знижкою 360", () => pm.expect(b.finalPrice).to.eql(360));
+      pm.test("Location", () => pm.response.to.have.header("Location"));
+      pm.collectionVariables.set("newBookId", b.id);
+    language: text/javascript
+order: 5000

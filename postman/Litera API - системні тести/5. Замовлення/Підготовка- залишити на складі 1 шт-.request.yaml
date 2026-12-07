@@ -1,0 +1,18 @@
+$kind: http-request
+name: "Підготовка: залишити на складі 1 шт."
+url: "{{baseUrl}}/api/books/{{newBookId}}/stock"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "change": -11
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 5000

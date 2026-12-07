@@ -1,0 +1,13 @@
+$kind: http-request
+name: Некоректний тип параметра -> 400
+url: "{{baseUrl}}/api/books?categoryId=abc"
+method: GET
+queryParams:
+  categoryId: abc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 7000

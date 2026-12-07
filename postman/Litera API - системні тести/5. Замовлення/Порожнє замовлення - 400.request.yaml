@@ -1,0 +1,24 @@
+$kind: http-request
+name: Порожнє замовлення -> 400
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "items": [],
+      "shippingAddress": "м. Тернопіль",
+      "phone": "123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+
+      const e = pm.response.json();
+      pm.test("Помилки items і phone", () => { pm.expect(e.fieldErrors).to.have.property("items"); pm.expect(e.fieldErrors).to.have.property("phone"); });
+    language: text/javascript
+order: 3000

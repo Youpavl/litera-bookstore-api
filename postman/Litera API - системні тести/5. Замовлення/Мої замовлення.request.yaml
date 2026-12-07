@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders/my?sort=createdAt:desc"
+method: GET
+headers:
+  Authorization: Bearer {{customerToken}}
+queryParams:
+  sort: createdAt:desc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Є створене замовлення", () => pm.expect(pm.response.json().content.map(o => o.id)).to.include(Number(pm.collectionVariables.get("orderId"))));
+    language: text/javascript
+order: 7000

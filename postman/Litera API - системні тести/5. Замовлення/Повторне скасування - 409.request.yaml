@@ -1,0 +1,13 @@
+$kind: http-request
+name: Повторне скасування -> 409
+url: "{{baseUrl}}/api/orders/{{orderId}}/cancel"
+method: PATCH
+headers:
+  Authorization: Bearer {{customerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 409", () => pm.response.to.have.status(409));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 15000

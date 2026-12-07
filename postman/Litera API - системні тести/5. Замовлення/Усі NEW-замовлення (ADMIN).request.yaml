@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders?status=NEW&sort=totalPrice:desc"
+method: GET
+headers:
+  Authorization: Bearer {{adminToken}}
+queryParams:
+  status: NEW
+  sort: totalPrice:desc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Лише NEW", () => pm.response.json().content.forEach(o => pm.expect(o.status).to.eql("NEW")));
+    language: text/javascript
+order: 9000

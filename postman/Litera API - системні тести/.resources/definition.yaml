@@ -1,0 +1,16 @@
+$kind: collection
+description: "Курсова РКСЗ, Івашків П. Запуск: Collection Runner, по порядку. Потрібен запущений бекенд на {{baseUrl}} і чиста або наповнена міграціями БД."
+variables:
+  baseUrl: http://localhost:8080
+  adminEmail: admin@litera.ua
+  adminPassword: Admin12345
+  runId: ""
+  adminToken: ""
+  customerToken: ""
+  customerEmail: ""
+  comicsCategoryId: ""
+  anyCategoryId: ""
+  newCategoryId: ""
+  firstBookId: ""
+  newBookId: ""
+  orderId: ""

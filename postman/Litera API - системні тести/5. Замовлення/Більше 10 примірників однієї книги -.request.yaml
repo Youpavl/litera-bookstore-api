@@ -1,0 +1,31 @@
+$kind: http-request
+name: Більше 10 примірників однієї книги -> 400
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        {
+          "bookId": {{newBookId}},
+          "quantity": 6
+        },
+        {
+          "bookId": {{newBookId}},
+          "quantity": 5
+        }
+      ],
+      "shippingAddress": "м. Тернопіль, вул. Руська, 1",
+      "phone": "+380671234567"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 4000

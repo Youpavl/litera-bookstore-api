@@ -1,0 +1,14 @@
+$kind: http-request
+name: minPrice > maxPrice -> 400
+url: "{{baseUrl}}/api/books?minPrice=500&maxPrice=100"
+method: GET
+queryParams:
+  minPrice: "500"
+  maxPrice: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 6000

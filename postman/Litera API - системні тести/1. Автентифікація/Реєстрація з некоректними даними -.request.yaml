@@ -1,0 +1,27 @@
+$kind: http-request
+name: Реєстрація з некоректними даними -> 400
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "",
+      "email": "not-an-email",
+      "password": "short"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+
+      const e = pm.response.json();
+      pm.test("Помилки по полях fullName, email, password", () => {
+          pm.expect(e.fieldErrors).to.have.property("fullName");
+          pm.expect(e.fieldErrors).to.have.property("email");
+          pm.expect(e.fieldErrors).to.have.property("password");
+      });
+    language: text/javascript
+order: 5000

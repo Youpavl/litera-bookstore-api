@@ -1,0 +1,21 @@
+$kind: http-request
+name: Дублікат категорії -> 409
+url: "{{baseUrl}}/api/categories"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "name": "Поезія {{runId}}",
+      "description": "Дублікат"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 409", () => pm.response.to.have.status(409));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 3000

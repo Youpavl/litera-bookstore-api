@@ -1,0 +1,30 @@
+$kind: http-request
+name: Додати книгу з помилками -> 400
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "",
+      "description": "коротко",
+      "price": -5,
+      "discount": 150,
+      "stock": -1,
+      "categoryId": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 400", () => pm.response.to.have.status(400));
+
+      const e = pm.response.json();
+      pm.test("Помилки по всіх некоректних полях", () => {
+          ["title", "description", "price", "discount", "stock", "categoryId"].forEach(f =>
+              pm.expect(e.fieldErrors).to.have.property(f));
+      });
+    language: text/javascript
+order: 3000

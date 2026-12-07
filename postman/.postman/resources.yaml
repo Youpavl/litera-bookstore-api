@@ -4,4 +4,4 @@ workspace:
 
 localResources:
   collections:
-    - ../Litera.postman_collection.json
+    - ../Litera API - системні тести

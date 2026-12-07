@@ -1,0 +1,20 @@
+$kind: http-request
+name: Перескочити статус NEW -> DELIVERED -> 409
+url: "{{baseUrl}}/api/orders/{{orderId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "DELIVERED"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 409", () => pm.response.to.have.status(409));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 10000

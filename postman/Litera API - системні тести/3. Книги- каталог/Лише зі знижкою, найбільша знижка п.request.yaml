@@ -1,0 +1,19 @@
+$kind: http-request
+name: Лише зі знижкою, найбільша знижка першою
+url: "{{baseUrl}}/api/books?onSale=true&sort=discount:desc"
+method: GET
+queryParams:
+  onSale: "true"
+  sort: discount:desc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+
+      const books = pm.response.json().content;
+      pm.test("Усі зі знижкою, finalPrice < price", () => books.forEach(b => {
+          pm.expect(b.discount).to.be.above(0);
+          pm.expect(b.finalPrice).to.be.below(b.price);
+      }));
+    language: text/javascript
+order: 4000

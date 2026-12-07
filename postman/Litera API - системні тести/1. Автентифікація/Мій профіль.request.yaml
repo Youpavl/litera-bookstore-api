@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users/me"
+method: GET
+headers:
+  Authorization: Bearer {{customerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Email збігається", () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get("customerEmail")));
+    language: text/javascript
+order: 6000

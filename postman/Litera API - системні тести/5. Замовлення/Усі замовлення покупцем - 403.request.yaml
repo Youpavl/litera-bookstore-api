@@ -1,0 +1,13 @@
+$kind: http-request
+name: Усі замовлення покупцем -> 403
+url: "{{baseUrl}}/api/orders"
+method: GET
+headers:
+  Authorization: Bearer {{customerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 403", () => pm.response.to.have.status(403));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 8000

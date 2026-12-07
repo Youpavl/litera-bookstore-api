@@ -1,0 +1,11 @@
+$kind: http-request
+name: Видалена категорія -> 404
+url: "{{baseUrl}}/api/categories/{{newCategoryId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 404", () => pm.response.to.have.status(404));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 7000

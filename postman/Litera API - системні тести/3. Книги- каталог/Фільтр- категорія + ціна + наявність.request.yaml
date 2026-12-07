@@ -1,0 +1,26 @@
+$kind: http-request
+name: "Фільтр: категорія + ціна + наявність, сортування price:asc,title:asc"
+url: "{{baseUrl}}/api/books?categoryId={{anyCategoryId}}&minPrice=200&maxPrice=400&inStock=true&sort=price:asc,title:asc"
+method: GET
+queryParams:
+  categoryId: "{{anyCategoryId}}"
+  minPrice: "200"
+  maxPrice: "400"
+  inStock: "true"
+  sort: price:asc,title:asc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+
+      const books = pm.response.json().content;
+      pm.test("Усі книги відповідають фільтру", () => books.forEach(b => {
+          pm.expect(b.categoryId).to.eql(Number(pm.collectionVariables.get("anyCategoryId")));
+          pm.expect(b.price).to.be.within(200, 400);
+          pm.expect(b.stock).to.be.above(0);
+      }));
+      pm.test("Відсортовано за ціною за зростанням", () => {
+          for (let i = 1; i < books.length; i++) pm.expect(books[i].price).to.be.at.least(books[i - 1].price);
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders/{{orderId}}/cancel"
+method: PATCH
+headers:
+  Authorization: Bearer {{customerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("CANCELLED", () => pm.expect(pm.response.json().status).to.eql("CANCELLED"));
+    language: text/javascript
+order: 13000

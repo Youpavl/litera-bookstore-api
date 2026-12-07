@@ -1,0 +1,25 @@
+$kind: http-request
+name: Додати книгу без токена -> 401
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Тестова книга {{runId}}",
+      "description": "Книга, створена автоматичним тестом Postman.",
+      "price": 400.0,
+      "discount": 10,
+      "stock": 10,
+      "imageUrl": "",
+      "categoryId": {{anyCategoryId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 401", () => pm.response.to.have.status(401));
+      pm.test("Формат помилки", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("timestamp","status","error","message","path","fieldErrors"); });
+    language: text/javascript
+order: 1000

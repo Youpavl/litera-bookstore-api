@@ -1,0 +1,22 @@
+$kind: http-request
+name: "Каталог: перша сторінка"
+url: "{{baseUrl}}/api/books?page=1&size=8"
+method: GET
+queryParams:
+  page: "1"
+  size: "8"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+
+      const p = pm.response.json();
+      pm.test("Структура сторінки", () => {
+          pm.expect(p).to.have.keys("content","page","size","totalElements","totalPages","first","last","sort");
+          pm.expect(p.page).to.eql(1);
+          pm.expect(p.content.length).to.be.at.most(8);
+          pm.expect(p.first).to.be.true;
+      });
+      pm.collectionVariables.set("firstBookId", p.content[0].id);
+    language: text/javascript
+order: 1000
